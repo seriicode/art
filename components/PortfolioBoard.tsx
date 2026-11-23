@@ -3,6 +3,10 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { covers, journeyPages, slides, workPages, type Piece } from "@/lib/data";
 
+function revealDelay(ms: number): React.CSSProperties {
+  return { "--reveal": `${ms}ms` };
+}
+
 function Arrow() {
   return (
     <svg className="arrow" viewBox="0 0 16 16" aria-hidden="true">
@@ -149,7 +153,6 @@ const COPY = {
     aboutText:
       "I'm a contemporary artist, inspired by the timeless beauty of nature, emotions, and the delicate balance between light and shadow. My work is a dialogue between classical traditions and modern sensibility, where every detail tells a story.",
     stats: ["Years of Experience", "Artworks Created", "Exhibitions"],
-    scroll: "Scroll to explore",
     cover1: "Selected and popular",
     cover2: "posts on the social",
     cover3: "right now",
@@ -157,7 +160,6 @@ const COPY = {
     works1: "My",
     works2: "Gallery",
     worksLead: "A collection of my works, where nature, emotion and classical traditions come together.",
-    allWorks: "View All Works",
     journeyKicker: "My Journey",
     journeyTitle: "Experiences",
     journeyLead: "A journey through art, exhibitions and creative exploration.",
@@ -169,14 +171,7 @@ const COPY = {
     email: "Email",
     studio: "Studio",
     instagram: "Instagram",
-    sendTitle: "Send a Message",
-    name: "Your Name *",
-    mail: "Your Email *",
-    subject: "Subject",
-    message: "Your Message *",
-    send: "Send Message",
-    sent: "Message sent",
-    follow: "Follow Me",
+    follow: "Follow me",
     top: "Back to Top",
     skip: "Skip to content",
     openMenu: "Open menu",
@@ -189,8 +184,6 @@ const COPY = {
     slides: "Slides",
     selected: "Selected paintings",
     galleryLabel: "My Gallery",
-    prevExp: "Previous experiences",
-    nextExp: "Next experiences",
   },
   ru: {
     nav: ["Главная", "Обо мне", "Галерея", "Опыт", "Контакты"],
@@ -206,7 +199,6 @@ const COPY = {
     aboutText:
       "Я современная художница. Меня вдохновляет вечная красота природы, чувства и тонкая грань света и тени. Моя работа — диалог классической традиции и современной чувствительности, где каждая деталь рассказывает историю.",
     stats: ["Лет опыта", "Созданных работ", "Выставок"],
-    scroll: "Листайте дальше",
     cover1: "Избранные и популярные",
     cover2: "посты в соцсетях",
     cover3: "прямо сейчас",
@@ -214,7 +206,6 @@ const COPY = {
     works1: "Моя",
     works2: "галерея",
     worksLead: "Коллекция моих работ, где природа, чувство и классическая традиция встречаются.",
-    allWorks: "Все работы",
     journeyKicker: "Мой путь",
     journeyTitle: "Опыт",
     journeyLead: "Путь через искусство, выставки и творческий поиск.",
@@ -226,13 +217,6 @@ const COPY = {
     email: "Почта",
     studio: "Студия",
     instagram: "Инстаграм",
-    sendTitle: "Написать",
-    name: "Ваше имя *",
-    mail: "Ваша почта *",
-    subject: "Тема",
-    message: "Ваше сообщение *",
-    send: "Отправить",
-    sent: "Отправлено",
     follow: "Подписаться",
     top: "Наверх",
     skip: "К содержанию",
@@ -246,8 +230,6 @@ const COPY = {
     slides: "Слайды",
     selected: "Избранные картины",
     galleryLabel: "Моя галерея",
-    prevExp: "Предыдущий опыт",
-    nextExp: "Следующий опыт",
   },
   de: {
     nav: ["Start", "Über mich", "Galerie", "Erfahrung", "Kontakt"],
@@ -263,7 +245,6 @@ const COPY = {
     aboutText:
       "Ich bin eine zeitgenössische Künstlerin, inspiriert von der zeitlosen Schönheit der Natur, von Gefühlen und dem feinen Gleichgewicht zwischen Licht und Schatten. Meine Arbeit ist ein Dialog zwischen klassischer Tradition und moderner Sensibilität.",
     stats: ["Jahre Erfahrung", "Werke entstanden", "Ausstellungen"],
-    scroll: "Weiter scrollen",
     cover1: "Ausgewählte und beliebte",
     cover2: "Beiträge in den sozialen",
     cover3: "Medien gerade jetzt",
@@ -271,7 +252,6 @@ const COPY = {
     works1: "Meine",
     works2: "Galerie",
     worksLead: "Eine Sammlung meiner Werke, in der Natur, Gefühl und klassische Tradition zusammenkommen.",
-    allWorks: "Alle Werke",
     journeyKicker: "Mein Weg",
     journeyTitle: "Erfahrungen",
     journeyLead: "Ein Weg durch Kunst, Ausstellungen und kreatives Suchen.",
@@ -283,13 +263,6 @@ const COPY = {
     email: "E-Mail",
     studio: "Atelier",
     instagram: "Instagram",
-    sendTitle: "Nachricht senden",
-    name: "Ihr Name *",
-    mail: "Ihre E-Mail *",
-    subject: "Betreff",
-    message: "Ihre Nachricht *",
-    send: "Senden",
-    sent: "Gesendet",
     follow: "Folgen",
     top: "Nach oben",
     skip: "Zum Inhalt",
@@ -303,8 +276,6 @@ const COPY = {
     slides: "Folien",
     selected: "Ausgewählte Bilder",
     galleryLabel: "Meine Galerie",
-    prevExp: "Vorherige Erfahrungen",
-    nextExp: "Nächste Erfahrungen",
   },
 } as const;
 
@@ -379,40 +350,16 @@ const CARD: Record<Lang, Record<string, string>> = {
   },
 };
 
-const JOURNEY: Record<Exclude<Lang, "en">, { title: string; kicker: string; text: string }[][]> = {
+const JOURNEY: Record<Exclude<Lang, "en">, { title: string; kicker: string; text: string }[]> = {
   ru: [
-    [
-      { title: "Мастерские", kicker: "Учить и делиться", text: "Провожу мастерские, чтобы вдохновлять и делиться красотой живописи." },
-      { title: "Выставки", kicker: "Искусство в мире", text: "Участие в выставках, где работы видит более широкая публика." },
-      { title: "Исследование", kicker: "Поиск и учёба", text: "Постоянное изучение художественных приёмов и классической традиции." },
-    ],
-    [
-      { title: "Резиденция", kicker: "Общая мастерская", text: "Сезон в общей студии, который заканчивается открытым уикендом новых портретов." },
-      { title: "Персональная выставка", kicker: "Gallery Nord", text: "Двадцать четыре холста за три недели и вечер живой живописи." },
-      { title: "Заказы", kicker: "Частные комнаты", text: "Росписи и картины для домов, небольших отелей и тихих комнат." },
-    ],
-    [
-      { title: "Открытые студии", kicker: "Встретить работу", text: "Выходные, когда новые картины показывают в комнате, где они были написаны." },
-      { title: "Дни обучения", kicker: "Малые группы", text: "Короткие занятия о цвете, лепестках и терпении смотреть." },
-      { title: "Архив эскизов", kicker: "Сохранённые штудии", text: "Рисунки из музеев, садов и часов между выставками." },
-    ],
+    { title: "Мастерские", kicker: "Учить и делиться", text: "Провожу мастерские, чтобы вдохновлять и делиться красотой живописи." },
+    { title: "Выставки", kicker: "Искусство в мире", text: "Участие в выставках, где работы видит более широкая публика." },
+    { title: "Исследование", kicker: "Поиск и учёба", text: "Постоянное изучение художественных приёмов и классической традиции." },
   ],
   de: [
-    [
-      { title: "Werkstätten", kicker: "Lehren und teilen", text: "Ich gebe Werkstätten, um zu inspirieren und die Schönheit der Malerei zu teilen." },
-      { title: "Ausstellungen", kicker: "Kunst in der Welt", text: "Teilnahme an Ausstellungen, in denen die Werke ein breiteres Publikum erreichen." },
-      { title: "Forschung", kicker: "Suche und Studium", text: "Fortwährende Erkundung künstlerischer Techniken und klassischer Traditionen." },
-    ],
-    [
-      { title: "Residenz", kicker: "Geteiltes Atelier", text: "Eine Saison im gemeinsamen Studio, abgeschlossen mit einem offenen Wochenende neuer Porträts." },
-      { title: "Einzelausstellung", kicker: "Gallery Nord", text: "Vierundzwanzig Leinwände in drei Wochen und ein Abend mit Malerei vor Publikum." },
-      { title: "Aufträge", kicker: "Private Räume", text: "Wandbilder und Gemälde für Wohnungen, kleine Hotels und stille Zimmer." },
-    ],
-    [
-      { title: "Offene Ateliers", kicker: "Die Arbeit treffen", text: "Wochenenden, an denen neue Bilder in dem Raum gezeigt werden, in dem sie entstanden sind." },
-      { title: "Unterrichtstage", kicker: "Kleine Gruppen", text: "Kurze Stunden über Farbe, Blütenblätter und die Geduld des Schauens." },
-      { title: "Skizzenarchiv", kicker: "Bewahrte Studien", text: "Zeichnungen aus Museen, Gärten und den Stunden zwischen den Ausstellungen." },
-    ],
+    { title: "Werkstätten", kicker: "Lehren und teilen", text: "Ich gebe Werkstätten, um zu inspirieren und die Schönheit der Malerei zu teilen." },
+    { title: "Ausstellungen", kicker: "Kunst in der Welt", text: "Teilnahme an Ausstellungen, in denen die Werke ein breiteres Publikum erreichen." },
+    { title: "Forschung", kicker: "Suche und Studium", text: "Fortwährende Erkundung künstlerischer Techniken und klassischer Traditionen." },
   ],
 };
 
@@ -447,17 +394,16 @@ function coverSlot(itemIndex: number, active: number, total: number) {
 
 export function PortfolioBoard() {
   const [index, setIndex] = useState(0);
+  const [leaving, setLeaving] = useState<number | null>(null);
   const [active, setActive] = useState<Piece[] | null>(null);
   const [slide, setSlide] = useState(0);
   const [section, setSection] = useState("top");
   const [menuOpen, setMenuOpen] = useState(false);
   const [solid, setSolid] = useState(false);
+  const [showTop, setShowTop] = useState(false);
   const [lang, setLang] = useState<Lang>("en");
   const [langOpen, setLangOpen] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(1);
-  const [showAll, setShowAll] = useState(false);
-  const [journeyPage, setJourneyPage] = useState(0);
-  const [sent, setSent] = useState(false);
   const opener = useRef<HTMLButtonElement | null>(null);
   const scrollLock = useRef<string | null>(null);
   const swipe = useRef<{ x: number; y: number; moved: boolean } | null>(null);
@@ -468,6 +414,16 @@ export function PortfolioBoard() {
   const t = COPY[lang];
   const text = (title: string) => CARD[lang][title] ?? title;
   const count = slides.length;
+  const heroIndex = useRef(0);
+  const showSlide = useCallback((next: number) => {
+    const resolved = ((next % count) + count) % count;
+    if (resolved === heroIndex.current) return;
+    setLeaving(heroIndex.current);
+    heroIndex.current = resolved;
+    setIndex(resolved);
+  }, [count]);
+  const showSlideRef = useRef(showSlide);
+  showSlideRef.current = showSlide;
 
   const scrollToSection = useCallback((id: string) => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -518,8 +474,8 @@ export function PortfolioBoard() {
     if (windowWithTimer.__jennetHero) window.clearInterval(windowWithTimer.__jennetHero);
     windowWithTimer.__jennetHero = window.setInterval(() => {
       if (document.hidden) return;
-      setIndex((current) => (current + 1) % slides.length);
-    }, 3000);
+      showSlideRef.current(heroIndex.current + 1);
+    }, 5600);
     return () => {
       if (windowWithTimer.__jennetHero) window.clearInterval(windowWithTimer.__jennetHero);
       windowWithTimer.__jennetHero = undefined;
@@ -540,7 +496,10 @@ export function PortfolioBoard() {
   }, []);
 
   useEffect(() => {
-    const onScroll = () => setSolid(window.scrollY > 20);
+    const onScroll = () => {
+      setSolid(window.scrollY > 20);
+      setShowTop(window.scrollY > 420);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -548,9 +507,9 @@ export function PortfolioBoard() {
 
   const go = useCallback(
     (next: number) => {
-      setIndex((next + count) % count);
+      showSlide(next);
     },
-    [count],
+    [showSlide],
   );
 
   useEffect(() => {
@@ -569,6 +528,27 @@ export function PortfolioBoard() {
     );
     nodes.forEach((node) => observer.observe(node));
     return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reveal = () => {
+      document.querySelectorAll<HTMLElement>(".reveal:not(.is-in)").forEach((node) => {
+        const rect = node.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight * 0.88) node.classList.add("is-in");
+      });
+    };
+    if (reduce) {
+      document.querySelectorAll<HTMLElement>(".reveal").forEach((node) => node.classList.add("is-in"));
+      return;
+    }
+    reveal();
+    window.addEventListener("scroll", reveal, { passive: true });
+    window.addEventListener("resize", reveal);
+    return () => {
+      window.removeEventListener("scroll", reveal);
+      window.removeEventListener("resize", reveal);
+    };
   }, []);
 
   const open = useCallback((piece: Piece & { album?: Piece[] }, el: HTMLButtonElement) => {
@@ -698,13 +678,17 @@ export function PortfolioBoard() {
           }}
         >
           {slides.map((item, itemIndex) => (
-            <div key={item.id} className={`slide ${itemIndex === index ? "is-on" : ""}`} aria-hidden={itemIndex !== index}>
+            <div
+              key={item.id}
+              className={`slide ${itemIndex === index ? "is-on" : ""} ${itemIndex === leaving && itemIndex !== index ? "is-leaving" : ""}`}
+              aria-hidden={itemIndex !== index}
+            >
               <img src={item.src} alt="" style={{ background: item.tone }} />
               <div className="slide-shade" />
             </div>
           ))}
 
-          <div className="hero-copy">
+          <div className="hero-copy reveal">
             <p className="eyebrow">{t.heroKicker}</p>
             <h1>
               {t.hero1}
@@ -716,7 +700,7 @@ export function PortfolioBoard() {
             <p className="hero-lead">{t.heroLead}</p>
           </div>
 
-          <div className="hero-dock">
+          <div className="hero-dock reveal" style={revealDelay(160)}>
             <div className="thumbs" role="tablist" aria-label={t.slides}>
               {slides.map((item, itemIndex) => (
                 <button
@@ -737,10 +721,10 @@ export function PortfolioBoard() {
 
         <section className="band about" id="about">
           <div className="about-stage">
-            <figure className="about-arch">
-              <img src="/art/about-jennet.jpg" alt="Jennet K." />
+            <figure className="about-arch reveal">
+              <img src="/art/about-jennet.jpg?v=2" alt="Jennet K." />
             </figure>
-            <div className="about-copy">
+            <div className="about-copy reveal" style={revealDelay(140)}>
               <p className="about-kicker">
                 {t.aboutKicker}
                 <i />
@@ -767,21 +751,13 @@ export function PortfolioBoard() {
                 </div>
               </dl>
             </div>
-            <img className="about-blooms" src="/art/about-blooms.jpg" alt="" />
+            <img className="about-blooms reveal" src="/art/about-blooms.jpg" alt="" style={revealDelay(220)} />
           </div>
-          <button type="button" className="about-scroll" onClick={() => jump("gallery")}>
-            <span className="scroll-orb" aria-hidden="true">
-              <svg viewBox="0 0 16 16">
-                <path d="M3.5 6.2 8 10.2l4.5-4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </span>
-            {t.scroll}
-          </button>
         </section>
 
         <section className="band gallery" id="gallery">
           <div className="cover">
-            <div className="cover-copy">
+            <div className="cover-copy reveal">
               <h2>
                 {t.cover1}
                 <br />
@@ -791,7 +767,7 @@ export function PortfolioBoard() {
               </h2>
             </div>
             <div
-              className="cover-stage"
+              className="cover-stage reveal reveal-fade"
               aria-label={t.worksKicker}
               onMouseEnter={() => {
                 galleryHover.current = true;
@@ -850,7 +826,7 @@ export function PortfolioBoard() {
 
         <section className="works" aria-label={t.galleryLabel}>
           <div className="works-wrap">
-            <header className="works-head">
+            <header className="works-head reveal">
               <div>
                 <p className="works-kicker">
                   {t.worksKicker}
@@ -863,11 +839,12 @@ export function PortfolioBoard() {
               <p className="works-lead">{t.worksLead}</p>
             </header>
             <div className="bento">
-              {(showAll ? workPages.flat() : workPages[0]).map((item) => (
+              {workPages[0].map((item, itemIndex) => (
                 <button
                   key={`${item.id}-${item.title}`}
                   type="button"
-                  className="work-card"
+                  className="work-card reveal"
+                  style={revealDelay((itemIndex % 3) * 110)}
                   data-span={item.span}
                   onClick={(event) => open(item, event.currentTarget)}
                 >
@@ -879,18 +856,13 @@ export function PortfolioBoard() {
                 </button>
               ))}
             </div>
-            <div className="works-foot">
-              <button type="button" className="works-all" onClick={() => setShowAll((open) => !open)}>
-                {t.allWorks} <IconArrow />
-              </button>
-            </div>
           </div>
         </section>
 
         <section className="band experience" id="experience">
           <img className="journey-bloom" src="/art/exp-bloom.jpg?v=1" alt="" />
           <div className="journey-wrap">
-            <header className="journey-head">
+            <header className="journey-head reveal">
               <div>
                 <p className="journey-kicker">
                   {t.journeyKicker}
@@ -901,10 +873,10 @@ export function PortfolioBoard() {
               <p className="journey-lead">{t.journeyLead}</p>
             </header>
             <ul className="journey-list">
-              {journeyPages[journeyPage].map((item, itemIndex) => {
-                const copy = lang === "en" ? item : JOURNEY[lang][journeyPage][itemIndex];
+              {journeyPages[0].map((item, itemIndex) => {
+                const copy = lang === "en" ? item : JOURNEY[lang][itemIndex];
                 return (
-                <li key={`${journeyPage}-${item.num}`}>
+                <li key={item.num} className="reveal" style={revealDelay(itemIndex * 120)}>
                   <span className="journey-num">{item.num}</span>
                   <span className="journey-rule" aria-hidden="true" />
                   <div className="journey-title">
@@ -919,41 +891,6 @@ export function PortfolioBoard() {
                 );
               })}
             </ul>
-            <div className="journey-foot">
-              <button type="button" className="about-scroll" onClick={() => jump("contact")}>
-                <span className="scroll-orb" aria-hidden="true">
-                  <svg viewBox="0 0 16 16">
-                    <path d="M3.5 6.2 8 10.2l4.5-4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </span>
-                {t.scroll}
-              </button>
-              <div className="journey-pager">
-                <span>
-                  {String(journeyPage + 1).padStart(2, "0")}
-                  <span> / </span>
-                  {String(journeyPages.length).padStart(2, "0")}
-                </span>
-                <button
-                  type="button"
-                  aria-label={t.prevExp}
-                  onClick={() => setJourneyPage((current) => (current - 1 + journeyPages.length) % journeyPages.length)}
-                >
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M10 3.5 5.5 8 10 12.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-                <button
-                  type="button"
-                  aria-label={t.nextExp}
-                  onClick={() => setJourneyPage((current) => (current + 1) % journeyPages.length)}
-                >
-                  <svg viewBox="0 0 16 16" aria-hidden="true">
-                    <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </button>
-              </div>
-            </div>
           </div>
         </section>
 
@@ -961,7 +898,7 @@ export function PortfolioBoard() {
           <img className="contact-bloom contact-bloom-top" src="/art/contact-bloom-top.jpg?v=1" alt="" />
           <img className="contact-bloom contact-bloom-bottom" src="/art/contact-bloom-bottom.jpg?v=1" alt="" />
           <div className="contact-wrap">
-            <div className="contact-intro">
+            <div className="contact-intro reveal">
               <p className="journey-kicker">
                 {t.touch}
                 <i />
@@ -977,7 +914,7 @@ export function PortfolioBoard() {
               <p className="contact-sign">Jennet K.</p>
             </div>
             <ul className="contact-details">
-              <li>
+              <li className="reveal" style={revealDelay(80)}>
                 <span className="contact-ico" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <rect x="3" y="6" width="18" height="12" rx="2" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -989,7 +926,7 @@ export function PortfolioBoard() {
                   <a href="mailto:jennet.k.art@gmail.com">jennet.k.art@gmail.com</a>
                 </div>
               </li>
-              <li>
+              <li className="reveal" style={revealDelay(160)}>
                 <span className="contact-ico" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" />
@@ -1005,7 +942,7 @@ export function PortfolioBoard() {
                   </span>
                 </div>
               </li>
-              <li>
+              <li className="reveal" style={revealDelay(240)}>
                 <span className="contact-ico" aria-hidden="true">
                   <svg viewBox="0 0 24 24">
                     <rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -1021,58 +958,38 @@ export function PortfolioBoard() {
                 </div>
               </li>
             </ul>
-            <form
-              className="contact-card"
-              onSubmit={(event) => {
-                event.preventDefault();
-                setSent(true);
-              }}
-            >
-              <h3>{t.sendTitle}</h3>
-              <div className="contact-fields">
-                <input name="name" type="text" placeholder={t.name} aria-label={t.name} required />
-                <input name="email" type="email" placeholder={t.mail} aria-label={t.mail} required />
-                <input className="wide" name="subject" type="text" placeholder={t.subject} aria-label={t.subject} />
-                <textarea className="wide" name="message" rows={4} placeholder={t.message} aria-label={t.message} required />
+            <div className="contact-follow reveal" style={revealDelay(120)}>
+              <h3>{t.follow}</h3>
+              <div className="contact-social">
+                <a href="https://instagram.com/jennet.k.art" target="_blank" rel="noreferrer" aria-label="Instagram">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                    <circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                    <circle cx="16.6" cy="7.4" r="0.8" fill="currentColor" />
+                  </svg>
+                </a>
+                <a href="https://pinterest.com/jennetk" target="_blank" rel="noreferrer" aria-label="Pinterest">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                    <path d="M10.2 17.5c.3-1.1.6-2.3.8-3.4.1-.4 0-.9-.3-1.2-.7-.8-.5-2.2.4-2.5 1.1-.4 2.2.6 2.2 1.8 0 .7-.3 1.6-.6 2.4.6.2 1.3.1 1.8-.3 1.1-.9 1.7-2.5 1.5-4-.3-2.2-2.3-3.6-4.6-3.2-2.6.4-4 2.6-3.6 4.8.2 1 .9 1.7 1.1 1.7" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                  </svg>
+                </a>
+                <a href="https://youtube.com/@jennetk" target="_blank" rel="noreferrer" aria-label="YouTube">
+                  <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3" y="6.5" width="18" height="11" rx="3" fill="none" stroke="currentColor" strokeWidth="1.4" />
+                    <path d="m11 9.5 4 2.5-4 2.5Z" fill="currentColor" />
+                  </svg>
+                </a>
               </div>
-              <button type="submit">
-                {sent ? t.sent : t.send} {!sent && <IconArrow />}
-              </button>
-            </form>
-          </div>
-          <div className="contact-bar">
-            <span>{t.follow}</span>
-            <i />
-            <a href="https://instagram.com/jennet.k.art" target="_blank" rel="noreferrer" aria-label="Instagram">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="4" y="4" width="16" height="16" rx="5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                <circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                <circle cx="16.6" cy="7.4" r="0.8" fill="currentColor" />
-              </svg>
-            </a>
-            <a href="https://pinterest.com/jennetk" target="_blank" rel="noreferrer" aria-label="Pinterest">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                <path d="M10.2 17.5c.3-1.1.6-2.3.8-3.4.1-.4 0-.9-.3-1.2-.7-.8-.5-2.2.4-2.5 1.1-.4 2.2.6 2.2 1.8 0 .7-.3 1.6-.6 2.4.6.2 1.3.1 1.8-.3 1.1-.9 1.7-2.5 1.5-4-.3-2.2-2.3-3.6-4.6-3.2-2.6.4-4 2.6-3.6 4.8.2 1 .9 1.7 1.1 1.7" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-              </svg>
-            </a>
-            <a href="https://youtube.com/@jennetk" target="_blank" rel="noreferrer" aria-label="YouTube">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <rect x="3" y="6.5" width="18" height="11" rx="3" fill="none" stroke="currentColor" strokeWidth="1.4" />
-                <path d="m11 9.5 4 2.5-4 2.5Z" fill="currentColor" />
-              </svg>
-            </a>
-            <button type="button" onClick={() => jump("top")}>
-              {t.top}
-              <span aria-hidden="true">
-                <svg viewBox="0 0 16 16">
-                  <path d="M3.5 9.8 8 5.8l4.5 4" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </span>
-            </button>
+            </div>
           </div>
         </section>
       </main>
+      <button type="button" className={`to-top ${showTop ? "is-on" : ""}`} aria-label={t.top} onClick={() => jump("top")}>
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M3.5 9.8 8 5.8l4.5 4" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
       <Lightbox
         pieces={active}
         index={slide}

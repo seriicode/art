@@ -167,52 +167,6 @@ export const journeyPages: Journey[][] = [
       text: "Continuous exploration of artistic techniques and classical traditions.",
     },
   ],
-  [
-    {
-      num: "01",
-      title: "Studio Residency",
-      kicker: "Shared Atelier",
-      image: "/art/exp-exhibitions.jpg?v=1",
-      text: "A season in a shared studio, ending with an open weekend of new portraits.",
-    },
-    {
-      num: "02",
-      title: "Solo Exhibition",
-      kicker: "Gallery Nord",
-      image: "/art/exp-research.jpg?v=1",
-      text: "Twenty-four canvases over three weeks, plus a live painting evening.",
-    },
-    {
-      num: "03",
-      title: "Commissions",
-      kicker: "Private Rooms",
-      image: "/art/exp-workshops.jpg?v=1",
-      text: "Murals and private paintings for homes, small hotels and quiet rooms.",
-    },
-  ],
-  [
-    {
-      num: "01",
-      title: "Open Studios",
-      kicker: "Meet the Work",
-      image: "/art/exp-research.jpg?v=1",
-      text: "Weekend visits where new paintings are shown in the room they were made.",
-    },
-    {
-      num: "02",
-      title: "Teaching Days",
-      kicker: "Small Groups",
-      image: "/art/exp-workshops.jpg?v=1",
-      text: "Short classes on colour, petals and the patience of looking.",
-    },
-    {
-      num: "03",
-      title: "Sketch Archive",
-      kicker: "Studies Kept",
-      image: "/art/exp-exhibitions.jpg?v=1",
-      text: "Drawings from museums, gardens and the hours between exhibitions.",
-    },
-  ],
 ];
 
 export const experiences: Experience[] = [
@@ -371,18 +325,6 @@ export const workPages: Work[][] = [
     work("work-peony.jpg", "Крупномасштабная работа", 2, large),
     work("work-drawing.jpg", "Мои рисунки", 2, drawings),
     work("work-still-life.jpg", "Национальный натюрморт", 4, national),
-  ],
-  [
-    work("still-life.jpg", "Цветочный натюрморт", 4),
-    work("dark-bouquet.jpg", "Вечерний букет", 2),
-    work("white-peony.jpg", "Белый пион", 2),
-    work("pink-rose.jpg", "Розовая роза", 2),
-    work("cover-places.jpg", "Другие миры", 2),
-    work("cover-projects.jpg", "Смелые мазки", 2),
-    work("cover-sound.jpg", "Звуковые смеси", 2),
-    work("cover-patterns.jpg", "Узоры и цвет", 2),
-    work("cover-film.jpg", "Плёночный свет", 2),
-    work("work-museum.jpg", "Музейная практика", 4),
   ],
 ];
 
