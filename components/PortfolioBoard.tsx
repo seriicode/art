@@ -1,10 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { covers, journeyPages, slides, workPages, type Piece } from "@/lib/data";
 
-function revealDelay(ms: number): React.CSSProperties {
-  return { "--reveal": `${ms}ms` };
+function revealDelay(ms: number): CSSProperties {
+  return { "--reveal": `${ms}ms` } as CSSProperties;
 }
 
 function Arrow() {
