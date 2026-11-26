@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { covers, journeyPages, slides, workPages, type Piece } from "@/lib/data";
+import { RotationSlider } from "@/components/RotationSlider";
 
 function revealDelay(ms: number): CSSProperties {
   return { "--reveal": `${ms}ms` } as CSSProperties;
@@ -371,14 +372,6 @@ function Mark() {
           <ellipse key={deg} cx="24" cy="11.4" rx="3.15" ry="8.7" transform={`rotate(${deg} 24 24)`} />
         ))}
       </g>
-    </svg>
-  );
-}
-
-function IconArrow() {
-  return (
-    <svg className="icon-arrow" viewBox="0 0 16 16" aria-hidden="true">
-      <path d="M2.5 8h10M9 4.5 12.5 8 9 11.5" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -838,25 +831,14 @@ export function PortfolioBoard() {
               </div>
               <p className="works-lead">{t.worksLead}</p>
             </header>
-            <div className="bento">
-              {workPages[0].map((item, itemIndex) => (
-                <button
-                  key={`${item.id}-${item.title}`}
-                  type="button"
-                  className="work-card reveal"
-                  style={revealDelay((itemIndex % 3) * 110)}
-                  data-span={item.span}
-                  onClick={(event) => open(item, event.currentTarget)}
-                >
-                  <img src={item.src} alt="" />
-                  <span>{text(item.title)}</span>
-                  <i className="work-go" aria-hidden="true">
-                    <IconArrow />
-                  </i>
-                </button>
-              ))}
-            </div>
           </div>
+          <RotationSlider
+            images={workPages[0].map((item) => ({
+              src: item.src,
+              text: text(item.title),
+            }))}
+            onSelect={(index, element) => open(workPages[0][index], element)}
+          />
         </section>
 
         <section className="band experience" id="experience">
