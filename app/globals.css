@@ -14,7 +14,6 @@
 *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html { scroll-behavior: smooth; }
-html:has(.rot-outer) { scroll-behavior: auto; }
 
 body {
   min-height: 100svh;
@@ -807,93 +806,6 @@ h2 { font-size: clamp(42px, 6vw, 84px); margin-bottom: 18px; }
   color: #fff;
 }
 .work-go .icon-arrow { width: 13px; height: 13px; }
-
-.rot-outer { position: relative; background: #f6f1e8; }
-.rot-sticky {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-}
-.rot-stage {
-  height: 100%;
-  perspective: 1200px;
-}
-.rot-track {
-  display: flex;
-  height: 100%;
-  align-items: center;
-  gap: 5vw;
-  padding-left: 31vw;
-  padding-right: 31vw;
-  will-change: transform;
-  transform-style: preserve-3d;
-}
-.rot-wrap {
-  position: relative;
-  display: flex;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  width: 38vw;
-  height: 45vh;
-  transform-style: preserve-3d;
-}
-.rot-card {
-  position: absolute;
-  width: 38vw;
-  height: 45vh;
-  padding: 0;
-  border: 0;
-  border-radius: 10px;
-  overflow: hidden;
-  background: #1a1410;
-  color: #fff;
-  cursor: pointer;
-  transform-origin: right center;
-  transform-style: preserve-3d;
-}
-.rot-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  pointer-events: none;
-  user-select: none;
-}
-.rot-card::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 55%;
-  background: linear-gradient(transparent, rgba(0, 0, 0, 0.55));
-  pointer-events: none;
-}
-.rot-card span {
-  position: absolute;
-  z-index: 1;
-  left: 16px;
-  right: 52px;
-  bottom: 14px;
-  font-size: 16px;
-  line-height: 1.25;
-  text-align: left;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
-}
-
-@media (max-width: 1024px) {
-  .rot-track { gap: 8vw; padding-left: 22vw; padding-right: 22vw; }
-  .rot-wrap { width: 55vw; height: 40vh; }
-  .rot-card { width: 50vw; height: 40vh; }
-}
-
-@media (max-width: 639px) {
-  .rot-track { gap: 12vw; padding-left: 12vw; padding-right: 12.5vw; }
-  .rot-wrap,
-  .rot-card { width: 75vw; height: 35vh; }
-  .rot-card span { font-size: 15px; }
-}
 
 .experience {
   position: relative;
